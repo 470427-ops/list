@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1F3A">
+<title>Путевой лист водителя</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --navy:#0B1F3A;
+    --navy-2:#132a4d;
+    --amber:#F2A93B;
+    --amber-dim:#c98a2a;
+    --paper:#F5F3EE;
+    --ink:#1A1A1A;
+    --line:#26385c;
+    --ok:#3FA76B;
+    --danger:#D14343;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{
+    background:var(--navy);
+    color:#fff;
+    padding:18px 16px 14px;
+    position:sticky; top:0; z-index:10;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);
+  }
+  header .brand{
+    display:flex; align-items:center; gap:10px;
+  }
+  header .brand .badge{
+    width:34px;height:34px;border-radius:8px;background:var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:var(--navy);font-size:18px;flex:none;
+  }
+  header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;}
+  header .sub{font-size:12px;opacity:.75;margin-top:2px;}
+  nav{
+    display:flex; gap:6px; margin-top:14px; overflow-x:auto;
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  nav::-webkit-scrollbar{display:none;}
+  nav button{
+    flex:none;
+    background:transparent;
+    border:1px solid var(--line);
+    color:#cdd8ee;
+    padding:8px 12px;
+    border-radius:20px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  nav button.active{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:var(--navy);
+    font-weight:700;
+  }
+  main{padding:16px; padding-bottom:80px; max-width:640px; margin:0 auto;}
+  .card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
+    border:1px solid #e7e3da;
+  }
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;}
+  label{display:block;font-size:12.5px;color:#555;margin:10px 0 4px;}
+  label:first-child{margin-top:0;}
+  input[type=text],input[type=number],input[type=date],input[type=time],textarea,select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #d8d3c8;
+    border-radius:8px;
+    font-size:15px;
+    background:#fcfbf8;
+    color:var(--ink);
+  }
+  textarea{resize:vertical; min-height:60px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .check{display:flex;align-items:center;gap:8px;margin:10px 0;}
+  .check input{width:20px;height:20px;}
+  .check label{margin:0;font-size:14px;color:var(--ink);}
+  .btn{
+    display:inline-block;
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:12px 18px;
+    border-radius:8px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    width:100%;
+  }
+  .btn.secondary{background:transparent;border:1px solid var(--navy);color:var(--navy);}
+  .btn.amber{background:var(--amber);color:var(--navy);}
+  .btn.danger{background:transparent;border:1px solid var(--danger);color:var(--danger);}
+  .btn-row{display:flex;gap:10px;margin-top:14px;}
+  .btn-row .btn{width:auto;flex:1;}
+  .hint{font-size:12px;color:#888;margin-top:6px;}
+  .waybill-item{
+    border:1px solid #e7e3da;border-radius:8px;padding:12px;margin-bottom:8px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .waybill-item .meta{font-size:12.5px;color:#666;margin-top:3px;}
+  .waybill-item .num{font-weight:700;color:var(--navy);}
+  .status-pill{
+    font-size:11px;padding:3px 8px;border-radius:12px;font-weight:700;
+  }
+  .status-pill.open{background:#fdf1de;color:var(--amber-dim);}
+  .status-pill.closed{background:#e6f4ec;color:var(--ok);}
+  .empty{text-align:center;color:#999;padding:30px 10px;font-size:14px;}
+  footer{
+    position:fixed;bottom:0;left:0;right:0;
+    background:#fff;border-top:1px solid #e7e3da;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    display:flex;justify-content:center;
+  }
+  footer .toast{
+    font-size:13px;color:var(--navy);font-weight:600;
+    opacity:0; transition:opacity .25s;
+  }
+  footer .toast.show{opacity:1;}
+  .offline-banner{
+    background:var(--amber);color:var(--navy);text-align:center;
+    font-size:12.5px;font-weight:700;padding:6px;display:none;
+  }
+  .offline-banner.show{display:block;}
+</style>
+</head>
+<body>
+
+<div class="offline-banner" id="offlineBanner">Нет соединения — данные сохраняются локально</div>
+
+<header>
+  <div class="brand">
+    <div class="badge">ПЛ</div>
+    <div>
+      <h1 id="driverHeaderName">Путевой лист водителя</h1>
+      <div class="sub" id="driverHeaderSub">Заполните профиль на вкладке «Профиль»</div>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-tab="profile" class="active">Профиль</button>
+    <button data-tab="new">Новый лист</button>
+    <button data-tab="list">История</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- PROFILE TAB -->
+  <section id="tab-profile">
+    <div class="card">
+      <h2>Данные водителя</h2>
+      <label for="p_name">ФИО</label>
+      <input type="text" id="p_name" placeholder="Иванов Иван Иванович">
+      <label for="p_tab">Табельный номер</label>
+      <input type="text" id="p_tab" placeholder="000000">
+      <label for="p_park">Автопарк / филиал</label>
+      <input type="text" id="p_park" placeholder="например, Филиал №1">
+      <button class="btn" id="saveProfile" style="margin-top:14px;">Сохранить профиль</button>
+      <div class="hint">Данные хранятся только на этом устройстве (в памяти браузера), никуда не отправляются.</div>
+    </div>
+  </section>
+
+  <!-- NEW WAYBILL TAB -->
+  <section id="tab-new" style="display:none;">
+    <div class="card">
+      <h2>Транспорт и маршрут</h2>
+      <div class="row2">
+        <div>
+          <label for="n_garage">Гаражный №</label>
+          <input type="text" id="n_garage" placeholder="000000">
+        </div>
+        <div>
+          <label for="n_plate">Гос. номер</label>
+          <input type="text" id="n_plate" placeholder="А000АА00">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="n_route">Маршрут</label>
+          <input type="text" id="n_route" placeholder="например, 12">
+        </div>
+        <div>
+          <label for="n_exit">Выход</label>
+          <input type="text" id="n_exit" placeholder="например, 308">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Смена</h2>
+      <div class="row2">
+        <div>
+          <label for="n_date">Дата</label>
+          <input type="date" id="n_date">
+        </div>
+        <div>
+          <label for="n_wb_num">№ путевого листа</label>
+          <input type="text" id="n_wb_num" placeholder="УА000000000">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="n_start">Время выезда</label>
+          <input type="time" id="n_start">
+        </div>
+        <div>
+          <label for="n_end">Время возврата</label>
+          <input type="time" id="n_end">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Одометр и осмотр</h2>
+      <div class="row2">
+        <div>
+          <label for="n_odo_start">Одометр (выезд), км</label>
+          <input type="number" id="n_odo_start" inputmode="numeric">
+        </div>
+        <div>
+          <label for="n_odo_end">Одометр (возврат), км</label>
+          <input type="number" id="n_odo_end" inputmode="numeric">
+        </div>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="n_precheck">
+        <label for="n_precheck">Предрейсовый осмотр / медосмотр пройден</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="n_postcheck">
+        <label for="n_postcheck">Послерейсовый осмотр пройден</label>
+      </div>
+      <label for="n_notes">Примечания</label>
+      <textarea id="n_notes" placeholder="Необязательно"></textarea>
+    </div>
+
+    <button class="btn amber" id="saveWaybill">Сохранить путевой лист</button>
+  </section>
+
+  <!-- LIST TAB -->
+  <section id="tab-list" style="display:none;">
+    <div class="card" style="padding:12px 16px;">
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn secondary" id="exportCsv">Экспорт CSV</button>
+      </div>
+    </div>
+    <div id="waybillList"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="toast" id="toast">Сохранено</div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
